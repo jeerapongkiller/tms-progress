@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tour Mate AI: ความคืบหน้า 21 ธ.ค. 2569</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap">
+<!-- Local copy first so the page still works without internet; CDN is the fallback -->
+<script src="vendor/tailwind-3.4.17.js"></script>
+<script>window.tailwind || document.write('<script src="https://cdn.tailwindcss.com"><\/script>')</script>
+<script>
+const v = n => `var(--${n})`;
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    fontFamily: { sans: ['Geist', '"Noto Sans Thai"', '"Leelawadee UI"', 'system-ui', 'sans-serif'] },
+    colors: {
+      background: v('background'), foreground: v('foreground'), card: v('card'),
+      muted: { DEFAULT: v('muted'), foreground: v('muted-foreground') },
+      border: v('border'), primary: { DEFAULT: v('primary'), foreground: v('primary-foreground') }, accent: v('accent')
+    },
+    borderRadius: { md: '6px', lg: '8px', xl: '12px' }
+  } }
+};
+if (localStorage.getItem('tms-theme') === 'dark') document.documentElement.classList.add('dark');
+</script>
+<style>
+:root {
+  --background:#fafafa; --foreground:#18181b; --card:#ffffff; --muted:#f4f4f5; --muted-foreground:#5f5f68;
+  --border:#e4e4e7; --primary:#0f766e; --primary-foreground:#ffffff; --accent:#e9f5f3;
+}
+.dark {
+  --background:#09090b; --foreground:#fafafa; --card:#131316; --muted:#1f1f23; --muted-foreground:#a1a1aa;
+  --border:#2a2a2f; --primary:#2dd4bf; --primary-foreground:#042f2c; --accent:#10312e;
+}
+html { scroll-behavior:smooth; scroll-padding-top:80px; }
+body { line-height:1.65; font-variant-numeric:tabular-nums; }
+h1,h2,h3 { line-height:1.4; text-wrap:balance; }
+:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+.ic { width:16px; height:16px; flex:none; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+
+/* Sidebar highlight glides between items */
+#glide { position:absolute; left:0; right:0; top:0; height:40px; border-radius:6px; background:var(--muted); transition:transform .22s ease-out; }
+#nav a { position:relative; height:40px; }
+#nav a[aria-current=true] { color:var(--foreground); font-weight:500; }
+
+/* AI loading state: pixel grid + shimmer text */
+.px { display:grid; grid-template-columns:repeat(3,4px); gap:2px; }
+.px i { width:4px; height:4px; background:var(--primary); opacity:.2; animation:px 1s ease-in-out infinite; }
+@keyframes px { 40% { opacity:1 } }
+.shimmer { background:linear-gradient(90deg,var(--muted-foreground) 40%,var(--foreground) 50%,var(--muted-foreground) 60%) 0/200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:sh 1.6s linear infinite; }
+@keyframes sh { from { background-position:100% 0 } to { background-position:-100% 0 } }
+.field-in { animation:fi .25s ease-out; }
+@keyframes fi { from { opacity:0; transform:translateY(4px) } }
+
+.bar { fill:var(--primary); transition:opacity .15s; }
+.hit:hover + .bar, .hit:focus + .bar { opacity:.65; }
+.hit:focus { outline:none; }
+
+/* Presentation mode: one section per screen, larger type */
+.present { font-size:20px; }
+.present aside, .present .only-read { display:none; }
+.present main { margin-left:0; }
+.present section { display:none; border:0; padding-top:32px; }
+.present section.on { display:block; }
+.present #pager { display:flex; }
+@media (prefers-reduced-motion:reduce) { *,*::before { animation:none!important; transition:none!important; } html { scroll-behavior:auto } .shimmer { color:var(--muted-foreground); background:none } }
+@media print { aside,header,#pager { display:none!important } main { margin:0!important } section { break-inside:avoid } }
+</style>
+</head>
+<body class="bg-background text-foreground font-sans antialiased">
+
+<aside class="fixed inset-y-0 left-0 hidden w-60 border-r border-border bg-card px-4 py-6 lg:block">
+  <div class="px-3">
+    <p class="font-semibold">Tour Mate AI</p>
+    <p class="text-sm text-muted-foreground">รายงานความคืบหน้า</p>
+  </div>
+  <nav id="nav" class="relative mt-6 text-sm text-muted-foreground" aria-label="หัวข้อ"><div id="glide"></div></nav>
+</aside>
+
+<main class="lg:ml-60">
+  <header class="sticky top-0 z-10 border-b border-border bg-background">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-8">
+      <p class="text-sm text-muted-foreground"><span class="font-medium text-foreground lg:hidden">Tour Mate AI · </span>21 ธันวาคม 2569</p>
+      <div class="flex items-center gap-2">
+        <button id="theme" class="grid h-10 w-10 place-items-center rounded-md border border-border bg-card hover:bg-muted" aria-label="สลับธีมสว่างหรือมืด"></button>
+        <button id="present" class="flex h-10 items-center gap-2 whitespace-nowrap rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto max-w-6xl px-4 md:px-8">
+
+    <section id="overview" data-title="ภาพรวม" data-icon="home" class="py-12">
+      <h1 class="max-w-4xl text-3xl font-semibold"><span class="inline-block">ระบบจัดการบริษัททัวร์</span> <span class="inline-block">ตั้งแต่รับจอง จัดรถและเรือ</span> <span class="inline-block">ไปจนถึงวางบิล</span></h1>
+      <p class="mt-4 max-w-2xl text-muted-foreground">Tour Mate AI เป็นระบบหลัก และแยกเป็นชุดเฉพาะของลูกค้า 2 ราย คือ Sawasdee และ Nonthasak Marine รายงานนี้สรุปงานตั้งแต่เริ่มโปรเจกต์ในเดือนเมษายน 2569</p>
+      <dl id="stats" class="mt-8 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 xl:grid-cols-4"></dl>
+
+      <h2 class="mt-12 text-lg font-semibold">งานล่าสุดของแต่ละระบบ</h2>
+      <div id="latest" class="mt-4 divide-y divide-border rounded-xl border border-border bg-card"></div>
+    </section>
+
+    <section id="flow" data-title="ขั้นตอนการทำงาน" data-icon="route" class="border-t border-border py-12">
+      <h2 class="text-2xl font-semibold">งานหนึ่งวันผ่านระบบอย่างไร</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">ข้อมูลจอง 1 รายการใช้ต่อกันทุกขั้น ทีมจัดรถ ทีมเรือ และบัญชีเห็นข้อมูลชุดเดียวกัน</p>
+      <ol id="steps" class="mt-8 grid gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-5"></ol>
+    </section>
+
+    <section id="ai" data-title="AI ช่วยกรอกการจอง" data-icon="scan" class="border-t border-border py-12">
+      <h2 class="text-2xl font-semibold">AI อ่าน voucher แล้วกรอกฟอร์มให้ คนเป็นผู้ตรวจ</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">ใช้ Google Gemini 2.5 Flash อ่านรูป voucher แล้วเติมลงฟอร์มจอง นอกจากนี้ยังอ่านหน้าพาสปอร์ตและถอดชื่อเป็นภาษาไทยได้ มีครบทั้ง 3 ระบบ</p>
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <div class="rounded-xl border border-border bg-card p-6">
+          <p class="text-sm text-muted-foreground">Voucher จาก agent</p>
+          <div class="mt-4 rounded-lg border border-border bg-background p-6 text-sm">
+            <div class="flex justify-between gap-4 border-b border-border pb-4"><span class="font-medium">SAMPLE TRAVEL AGENT</span><span>No. SV-0001</span></div>
+            <p class="mt-4">Guest: Mr. Test Guest</p>
+            <p>Tour: Phi Phi + Khai Nok (Speedboat)</p>
+            <p>Date: 28 Dec 2026</p>
+            <p>Pax: 2 AD / 1 CH</p>
+            <p>Pick up: Sample Hotel, Patong</p>
+          </div>
+          <button id="run" class="mt-4 flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:opacity-90"></button>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-6">
+          <div class="flex min-h-6 items-center gap-3 text-sm" id="aiState" role="status"></div>
+          <dl id="aiFields" class="mt-4 divide-y divide-border text-sm"></dl>
+        </div>
+      </div>
+      <p class="mt-4 text-sm text-muted-foreground">ภาพจำลองขั้นตอนด้วยข้อมูลตัวอย่าง ไม่ได้เรียก AI จริงและไม่ใช่ข้อมูลลูกค้า</p>
+    </section>
+
+    <section id="projects" data-title="ความคืบหน้ารายระบบ" data-icon="layers" class="border-t border-border py-12">
+      <h2 class="text-2xl font-semibold">ความคืบหน้ารายระบบ</h2>
+      <div id="tabs" role="tablist" aria-label="เลือกระบบ" class="mt-6 inline-flex max-w-full gap-1 overflow-x-auto rounded-lg bg-muted p-1 text-sm"></div>
+      <div id="panel" role="tabpanel" tabindex="0" class="mt-6"></div>
+    </section>
+
+    <section id="activity" data-title="ปริมาณงานรายเดือน" data-icon="chart" class="border-t border-border py-12">
+      <h2 class="text-2xl font-semibold">งานย้ายจากระบบหลักไปที่ระบบลูกค้าในช่วงปลายปี</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">จำนวนครั้งที่บันทึกโค้ด (commit) ต่อเดือน ปี 2569 ทั้งทีม บอกช่วงที่ลงแรง แต่ไม่ได้บอกว่างานเสร็จกี่เปอร์เซ็นต์</p>
+      <div id="charts" class="mt-8 grid gap-6 lg:grid-cols-3"></div>
+      <details class="mt-6 text-sm"><summary class="cursor-pointer font-medium">ดูเป็นตาราง</summary><div id="chartTable" class="mt-4 overflow-x-auto rounded-xl border border-border bg-card"></div></details>
+      <p class="mt-4 text-sm text-muted-foreground">เดือนธันวาคมนับถึงวันที่ 20 ไม่นับ merge commit</p>
+    </section>
+
+    <section id="features" data-title="เทียบความสามารถ" data-icon="table" class="border-t border-border py-12">
+      <h2 class="text-2xl font-semibold">แต่ละระบบทำอะไรได้แล้ว</h2>
+      <div class="mt-6 flex items-center gap-3"><label class="flex h-10 cursor-pointer items-center gap-2 text-sm"><input id="diff" type="checkbox" class="h-4 w-4" style="accent-color:var(--primary)">แสดงเฉพาะที่ต่างกัน</label></div>
+      <div class="mt-2 overflow-x-auto rounded-xl border border-border bg-card"><table id="matrix" class="w-full min-w-[640px] text-sm"></table></div>
+    </section>
+
+    <section id="plan" data-title="แผนของ Tour Mate AI" data-icon="flag" class="border-t border-border py-12">
+      <h2 class="text-2xl font-semibold">งานที่จะทำต่อของ Tour Mate AI</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">งานหลัก 3 เรื่องของระบบหลัก พร้อมสิ่งที่มีอยู่แล้วและเรื่องที่ต้องตกลงกันก่อนเริ่ม</p>
+      <ol id="planList" class="mt-8 divide-y divide-border rounded-xl border border-border bg-card"></ol>
+    </section>
+
+    <section id="next" data-title="งานถัดไป" data-icon="list" class="border-t border-border py-12">
+      <h2 class="text-2xl font-semibold">งานค้างและงานถัดไป</h2>
+      <p class="mt-2 max-w-2xl text-muted-foreground">รวบรวมจากบันทึกงานในแต่ละโปรเจกต์ ใช้เป็นรายการตั้งต้นสำหรับจัดลำดับในที่ประชุม</p>
+      <div id="filters" class="mt-6 flex flex-wrap gap-2 text-sm" role="group" aria-label="กรองตามระบบ"></div>
+      <div id="todo" class="mt-4 divide-y divide-border rounded-xl border border-border bg-card"></div>
+    </section>
+  </div>
+</main>
+
+<div id="pager" class="fixed bottom-6 right-6 hidden items-center gap-1 rounded-lg border border-border bg-card p-1 text-sm">
+  <button data-go="-1" class="grid h-10 w-10 place-items-center rounded-md hover:bg-muted" aria-label="หน้าก่อน"></button>
+  <span id="pageNo" class="w-16 text-center"></span>
+  <button data-go="1" class="grid h-10 w-10 place-items-center rounded-md hover:bg-muted" aria-label="หน้าถัดไป"></button>
+</div>
+<div id="tip" class="pointer-events-none fixed z-20 hidden rounded-md bg-foreground px-3 py-2 text-sm text-background"></div>
+
+<script>
+/* ---------- CONTENT: edit text and numbers here ---------- */
+const MONTHS = ['เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+// Base URL per system. All 3 apps share the PHPSESSID cookie on one host, so Tour Mate AI uses
+// 127.0.0.1 to keep its own login. Only localhost / 127.0.0.1 are allowed: any other host makes
+// the apps connect to the PRODUCTION database.
+const BASE = {
+  tma: 'http://127.0.0.1/tourmate-ai/',
+  swd: 'http://localhost/sawasdee/',
+  nth: 'http://localhost/nonthasak.marine/'
+};
+
+// done: [month, title, detail, [[link label, pages value], ...]]
+const SYSTEMS = [
+  { id:'tma', name:'Tour Mate AI', role:'ระบบหลัก', since:'22 เม.ย. 2569', last:'12 พ.ย. 2569',
+    commits:[13,27,48,11,12,33,63,14,0],
+    latest:'ค่าใช้จ่าย Operation: บันทึกรายวัน รายงาน และส่งออก Excel',
+    summary:'ระบบต้นแบบที่ใช้แตกเป็นชุดของลูกค้า ช่วงหลังเน้นงานบัญชี ใบงาน และรวมระบบ LINE Bot กับระบบจองผ่านเว็บเข้ามา',
+    done:[
+      ['พ.ย.','ค่าใช้จ่าย Operation','บันทึกรายวัน รายงาน ตั้งค่าหมวด และส่งออก Excel',[['ค่าใช้จ่าย','expense/list']]],
+      ['พ.ย.','LINE Bot และจองผ่านเว็บ','นำโค้ดที่ทีมใช้บน production เข้ามารวมในโปรเจกต์',[['LINE Bot','line-bot/allotment'],['คำขอจองจากเว็บ','web-request/list']]],
+      ['พ.ย.','หน้าเตรียมออก Invoice','การ์ดสรุปความคืบหน้า แยกตามจำนวน booking และจำนวนคน',[['เตรียมออก Invoice','invoice/workbench']]],
+      ['ต.ค.','ใบงานเรือและไกด์แบบใหม่','ภาษาไทย พิมพ์ลง A4 พร้อมข้อมูลรถและคนขับ',[['ศูนย์จัดเรือ','boat-center/list'],['ศูนย์จัดไกด์','guide-center/list']]],
+      ['ต.ค.','ใบเปิด-ปิดงานประจำวัน','เพิ่มรายงาน และแผงขั้นตอนงานประจำวันบน Dashboard',[['ใบเปิด-ปิดงาน','daily-brief/list'],['Dashboard','dashboard/list']]] ] },
+  { id:'swd', name:'Sawasdee', role:'ระบบลูกค้า', since:'13 ส.ค. 2569', last:'20 ธ.ค. 2569',
+    commits:[0,0,0,0,15,77,10,6,5],
+    latest:'รวมประวัติเข้าใช้งานไว้ในหน้า Activity Log',
+    summary:'ปรับจากระบบหลักให้ตรงกับรอบเวลารับลูกค้า ใบงานรับส่ง และรายงานยอดแยกวันที่ของ Sawasdee',
+    done:[
+      ['ธ.ค.','ประวัติเข้าใช้งาน','เก็บการเข้าระบบทั้งที่สำเร็จและผิด และแก้การล็อกบัญชีที่ไม่ทำงาน',[['Activity Log','activity-log/list']]],
+      ['ธ.ค.','แผนที่โรงแรมในใบงาน','ผูกกับรหัสสถานที่ของ Google เพื่อเปิดให้ตรงโรงแรม',[['ศูนย์จัดรถ','car-center/list']]],
+      ['พ.ย.','ค่าใช้จ่าย Operation','ใช้ชุดเดียวกับระบบหลัก พร้อมส่งออก Excel',[['ค่าใช้จ่าย','expense/list']]],
+      ['ก.ย.','เวลารับตามโซน','แยกรอบเช้า สาย และบ่าย กำหนดได้ต่อโปรแกรม',[['โซน','zone/list']]],
+      ['ก.ย.','ใบงานรับ-ส่งแบบ Sawasdee','แยกเที่ยวไปและเที่ยวกลับ พร้อมไกด์และยอดเก็บเงินหน้างาน',[['ศูนย์จัดรถ','car-center/list']]] ] },
+  { id:'nth', name:'Nonthasak Marine', role:'ระบบลูกค้า', since:'24 ต.ค. 2569', last:'19 ธ.ค. 2569',
+    commits:[0,0,0,0,0,0,16,75,52],
+    latest:'ศูนย์จัดเรือ: แสดงยอดขากลับและแก้การลบเรือ',
+    summary:'ปรับสำหรับงานเรือหลายท่า รองรับเรทสัญญาของ agent, Sea Sport, อาหาร และเรือขาไปกับขากลับคนละลำ',
+    done:[
+      ['ธ.ค.','จัดเรือด่วน','เลือกหลาย booking พร้อมกัน และกำหนดเรือขากลับแยกได้',[['ศูนย์จัดเรือ','boat-center/list']]],
+      ['ธ.ค.','แก้ไขข้อมูลจากใบงาน','กดค่าบนใบงานเพื่อแก้ได้ โดยไม่ต้องกลับไปหน้าจอง',[['ศูนย์จัดเรือ','boat-center/list'],['ศูนย์จัดรถ','car-center/list']]],
+      ['ธ.ค.','จัดรถหลายคันต่อ booking','รองรับรถนอกและงาน Private กลุ่มใหญ่',[['ศูนย์จัดรถ','car-center/list']]],
+      ['พ.ย.','Sea Sport และ KB Statement','บันทึกยอดรายวัน คิดค่า KB และค่าคอมไกด์',[['Sea Sport','seasport/list'],['KB Statement','kb-statement/list']]],
+      ['พ.ย.','เรทจากสัญญา agent','ลงเรทสัญญาจีน 912 รายการ และสัญญากลุ่ม B 564 รายการ',[['Agent','agent/list']]] ] }
+];
+
+const STEPS = [
+  ['inbox','รับจอง','กรอกเอง หรือให้ AI อ่าน voucher แยกแบบ Join และ Private'],
+  ['bus','จัดรถ เรือ ไกด์','แบ่งลูกค้าลงรถและเรือ เห็นจำนวนคนและที่นั่งที่เหลือ'],
+  ['file','ออกใบงาน','พิมพ์หรือแชร์ใบงานให้คนขับ กัปตัน และไกด์'],
+  ['receipt','วางบิล','ออก invoice คิด VAT และหัก ณ ที่จ่าย แล้วบันทึกรับชำระ'],
+  ['chart','สรุปผล','รายงานประจำวันและภาพรวมสำหรับเจ้าของกิจการ']
+];
+
+// y = available, n = not available, any other text = partial / planned
+const FEATURES = [
+  ['Booking และ AI ช่วยกรอก','y','y','y'],
+  ['ศูนย์จัดรถ เรือ และไกด์','y','y','y'],
+  ['Invoice รับชำระ และคืนเงิน agent','y','y','y'],
+  ['รายงานเจ้าของกิจการ','y','y','y'],
+  ['Activity Log','y','y','y'],
+  ['ใบเสนอราคา','n','y','y'],
+  ['ค่าใช้จ่าย Operation','y','y','n'],
+  ['LINE Bot','y','มีเฉพาะ webhook','มีหน้าตั้งค่า'],
+  ['จองผ่านเว็บ','y','n','n'],
+  ['ประวัติเข้าใช้งาน','n','y','n'],
+  ['จัดการท่าเรือ','n','n','y'],
+  ['Sea Sport และ KB Statement','n','n','y'],
+  ['ใบสั่งอาหารตามจุดทาน','มีแผนแล้ว','n','y'],
+  ['จัดเรือด่วน','ควรพอร์ตมา','n','y']
+];
+
+const TODO = [
+  ['swd','รอขึ้นระบบจริง','นำประวัติเข้าใช้งานขึ้น production','สำรองฐานข้อมูลก่อน และแจ้งทีมว่าใส่รหัสผิด 5 ครั้งจะถูกล็อก 15 นาที (สถานะ 19 ธ.ค.)'],
+  ['nth','รอตรวจ','ลองจัดเรือแบบใหม่บนระบบจริง','วิธีบันทึกหลักเปลี่ยนไป ควรลองแก้ไขเรือจริงหลังขึ้นระบบ'],
+  ['nth','ยังไม่เริ่ม','จัดไกด์ให้เรือที่รวมหลายกลุ่ม','ตอนนี้จัดเรือรวมได้ แต่ยังระบุไกด์ไม่ได้'],
+  ['nth','ยังไม่เริ่ม','แสดงชื่อเรือรวมบนใบงาน','ใบงานบางแบบยังแสดงเพียง "Speed Boat"'],
+  ['nth','รอลูกค้า','ยืนยันค่า KB ของ Paddle Board และ Clear Kayak','ในบันทึกเดือน พ.ย. ค่ายังเป็น 0 ควรถามลูกค้าอีกครั้ง'],
+  ['tma','ยังไม่เริ่ม','พอร์ตจัดเรือด่วนจาก Nonthasak','ให้ลูกค้ารายอื่นใช้ได้ด้วย'],
+  ['tma','ยังไม่เริ่ม','ระบบอาหารตามจุดทาน','มีแผนตั้งแต่ 9 พ.ย. ใช้ต้นแบบจาก Nonthasak'],
+  ['tma','รอตรวจ','ลบไฟล์เก่าบน production 74 ไฟล์','ตรวจเมื่อ 12 พ.ย. มี 8 ไฟล์ที่ต้องเปิดดูก่อนลบ']
+];
+
+// Next work for Tour Mate AI. ready = checked in the code; ask = open questions for the meeting
+const PLAN = [
+  { title:'Agent Portal', detail:'agent แต่ละรายมี login ของตัวเอง เข้ามาจัดการ booking ของตัวเองได้',
+    ready:'มีข้อมูล agent และ booking ในระบบแล้ว ตารางผู้ใช้มีช่องระบุว่าเป็น agent และสังกัดบริษัทใด แต่ยังไม่มีหน้าสำหรับ agent',
+    ask:'agent สร้าง แก้ไข หรือยกเลิก booking เองได้แค่ไหน และต้องให้พนักงานอนุมัติก่อนหรือไม่', pages:[['Agent','agent/list'],['Booking','booking/list']] },
+  { title:'ระบบค่าใช้จ่าย', detail:'ทำต่อจากค่าใช้จ่าย Operation ที่เสร็จรุ่นแรกเมื่อ 12 พ.ย.',
+    ready:'บันทึกรายวัน รายงาน ตั้งค่ารายการ และส่งออก Excel ใช้ได้กับสิทธิ์ Management หรือ Accounting',
+    ask:'รุ่นถัดไปต้องเพิ่มอะไรจากที่มีอยู่', pages:[['บันทึกรายวัน','expense/list'],['รายงาน','expense/report']] },
+  { title:'TourMate Web', detail:'วางโครงสร้างของโปรเจกต์ใหม่',
+    ready:'ระบบปัจจุบันเป็น PHP และ MySQL มีหน้าจัดการคำขอจองจากเว็บอยู่แล้ว',
+    ask:'ขอบเขตของโครงสร้างใหม่ และส่วนไหนของระบบเดิมที่จะนำมาใช้ต่อ', pages:[['คำขอจองจากเว็บ','web-request/list']] }
+];
+
+const AI_FIELDS = [['เลขที่ voucher','SV-0001'],['ชื่อลูกค้า','Mr. Test Guest'],['โปรแกรม','Phi Phi + Khai Nok'],['วันเดินทาง','28/12/2569'],['จำนวนคน','ผู้ใหญ่ 2 เด็ก 1'],['โรงแรม','Sample Hotel, Patong']];
+
+/* ---------- ICONS (Lucide) ---------- */
+const I = {
+  home:'<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-8h6v8"/>',
+  route:'<circle cx="6" cy="19" r="3"/><circle cx="18" cy="5" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/>',
+  scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8h8M7 12h10M7 16h6"/>',
+  layers:'<path d="M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+  chart:'<path d="M3 3v18h18M8 17v-4M13 17V8M18 17V5"/>',
+  table:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+  list:'<path d="m3 6 2 2 3-4M3 16l2 2 3-4M12 6h9M12 16h9"/>',
+  inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.500-7a2 2 0 0 0-1.800-1H7.300a2 2 0 0 0-1.800 1z"/>',
+  bus:'<path d="M4 17V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11zM4 11h16"/><circle cx="8" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+  receipt:'<path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2zM8 9h8M8 13h8"/>',
+  ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', minus:'<path d="M5 12h14"/>',
+  left:'<path d="m15 18-6-6 6-6"/>', right:'<path d="m9 18 6-6-6-6"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',
+  play:'<path d="m6 3 14 9-14 9z"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const sum = a => a.reduce((x, y) => x + y, 0);
+const sys = id => SYSTEMS.find(s => s.id === id);
+
+/* ---------- OVERVIEW ---------- */
+const total = sum(SYSTEMS.map(s => sum(s.commits)));
+$('#stats').innerHTML = [
+  ['ระบบที่ดูแลในรายงานนี้', SYSTEMS.length, 'ระบบหลัก 1 และระบบลูกค้า 2'],
+  ['บันทึกงานในโค้ด', total, 'ครั้ง ตั้งแต่ 22 เม.ย. ถึง 20 ธ.ค.'],
+  ['ความสามารถที่มีครบทุกระบบ', FEATURES.filter(f => f.slice(1).every(x => x === 'y')).length, `จาก ${FEATURES.length} รายการที่เทียบ`],
+  ['งานค้างที่ต้องจัดลำดับ', TODO.length, `รอลูกค้ายืนยัน ${TODO.filter(t => t[1] === 'รอลูกค้า').length} เรื่อง`]
+].map(([l, n, c]) => `<div class="bg-card p-6"><dt class="text-sm text-muted-foreground">${l}</dt><dd class="mt-2 text-3xl font-semibold">${n}</dd><dd class="mt-1 text-sm text-muted-foreground">${c}</dd></div>`).join('');
+
+$('#latest').innerHTML = SYSTEMS.map(s => `<div class="grid gap-1 px-6 py-4 md:grid-cols-[200px_1fr_120px] md:items-center md:gap-6">
+  <p class="font-medium">${s.name}</p><p>${s.latest}</p><p class="text-sm text-muted-foreground md:text-right">${s.last}</p></div>`).join('');
+
+$('#steps').innerHTML = STEPS.map(([i, t, d], n) => `<li class="bg-card p-6"><span class="flex items-center gap-2 text-sm text-muted-foreground">${ic(i)}ขั้นที่ ${n + 1}</span><p class="mt-4 font-medium">${t}</p><p class="mt-1 text-sm text-muted-foreground">${d}</p></li>`).join('');
+
+/* ---------- AI DEMO ---------- */
+const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
+const row = ([l, val]) => `<div class="flex h-12 items-center justify-between gap-4"><dt class="text-muted-foreground">${l}</dt><dd class="font-medium">${val}</dd></div>`;
+const drawFields = n => $('#aiFields').innerHTML = AI_FIELDS.map((f, i) => row(i < n ? f : [f[0], '<span class="text-muted-foreground">-</span>'])).join('');
+$('#run').innerHTML = ic('scan') + 'ลองอ่าน voucher';
+$('#aiState').innerHTML = '<span class="text-muted-foreground">ฟอร์มจอง ยังไม่มีข้อมูล</span>';
+drawFields(0);
+$('#run').onclick = async () => {
+  $('#run').disabled = true; drawFields(0);
+  $('#aiState').innerHTML = `<span class="px" aria-hidden="true">${Array.from({ length: 9 }, (_, i) => `<i style="animation-delay:${(i % 3 + Math.floor(i / 3)) * 120}ms"></i>`).join('')}</span><span class="shimmer">กำลังอ่าน voucher</span>`;
+  await wait(1200);
+  for (let i = 1; i <= AI_FIELDS.length; i++) { drawFields(i); $('#aiFields').children[i - 1].classList.add('field-in'); await wait(280); }
+  $('#aiState').innerHTML = `<span class="text-primary">${ic('check')}</span><span>กรอกแล้ว ${AI_FIELDS.length} ช่อง รอพนักงานตรวจก่อนบันทึก</span>`;
+  $('#run').disabled = false;
+};
+
+/* ---------- PROJECT TABS ---------- */
+const pageLink = (url, text) => `<a href="${url}" target="_blank" rel="noopener" class="open-page inline-flex h-8 items-center gap-2 text-sm font-medium text-primary underline-offset-4 hover:underline">${text}${ic('ext')}</a>`;
+function showTab(id, focus) {
+  $('#tabs').innerHTML = SYSTEMS.map(s => `<button role="tab" data-id="${s.id}" aria-selected="${s.id === id}" tabindex="${s.id === id ? 0 : -1}" class="h-10 whitespace-nowrap rounded-md px-4 ${s.id === id ? 'bg-card font-medium' : 'text-muted-foreground hover:text-foreground'}">${s.name}</button>`).join('');
+  const s = sys(id), todo = TODO.filter(t => t[0] === id);
+  $('#panel').innerHTML = `<div class="grid gap-6 lg:grid-cols-3">
+    <div class="rounded-xl border border-border bg-card lg:col-span-2">
+      <h3 class="border-b border-border px-6 py-4 font-medium">งานเด่นที่ทำแล้ว</h3>
+      <ul class="divide-y divide-border">${s.done.map(([m, t, d, pages]) => `<li class="flex gap-4 px-6 py-4"><span class="mt-1 text-primary">${ic('check')}</span><div class="flex-1"><p class="font-medium">${t}</p><p class="text-sm text-muted-foreground">${d}</p><div class="mt-1 flex flex-wrap gap-x-6">${pages.map(([n, p]) => pageLink(`${BASE[id]}?pages=${p}`, n)).join('')}</div></div><span class="text-sm text-muted-foreground">${m}</span></li>`).join('')}</ul>
+    </div>
+    <div class="space-y-6">
+      <div class="rounded-xl border border-border bg-card p-6">
+        <p class="text-sm text-muted-foreground">${s.role}</p><p class="mt-2">${s.summary}</p>
+        <dl class="mt-4 space-y-2 border-t border-border pt-4 text-sm">${[['เริ่ม', s.since], ['อัปเดตล่าสุด', s.last], ['บันทึกงาน', sum(s.commits) + ' ครั้ง']].map(([a, b]) => `<div class="flex justify-between gap-4"><dt class="text-muted-foreground">${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+        <div class="mt-4 border-t border-border pt-4">${pageLink(BASE[id], 'เปิดหน้า login')}</div>
+      </div>
+      ${id === 'tma' ? `<div class="rounded-xl border border-border bg-card p-6"><h3 class="font-medium">งานที่จะทำต่อ</h3>
+        <ol class="mt-4 space-y-3 text-sm">${PLAN.map((p, i) => `<li class="flex gap-3"><span class="w-4 text-center text-muted-foreground">${i + 1}</span>${p.title}</li>`).join('')}</ol></div>` : ''}
+      <div class="rounded-xl border border-border bg-card p-6"><h3 class="font-medium">ยังค้าง ${todo.length} เรื่อง</h3>
+        <ul class="mt-4 space-y-3 text-sm">${todo.map(t => `<li class="flex gap-3"><span class="mt-1 text-muted-foreground">${ic('clock')}</span>${t[2]}</li>`).join('')}</ul></div>
+    </div></div>`;
+  if (focus) $(`#tabs [data-id=${id}]`).focus();
+}
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.id, true); };
+$('#tabs').onkeydown = e => {
+  const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return;
+  e.stopPropagation(); e.preventDefault();
+  const i = SYSTEMS.findIndex(s => s.id === e.target.dataset.id);
+  showTab(SYSTEMS[(i + d + SYSTEMS.length) % SYSTEMS.length].id, true);
+};
+showTab('tma');
+
+/* ---------- CHARTS: small multiples on one shared scale ---------- */
+const W = 320, H = 208, L = 32, B = 24, T = 16, MAX = 80;
+const y = n => T + (H - T - B) * (1 - n / MAX);
+$('#charts').innerHTML = SYSTEMS.map(s => {
+  const step = (W - L) / MONTHS.length, peak = Math.max(...s.commits);
+  const grid = [0, 20, 40, 60, 80].map(g => `<line x1="${L}" x2="${W}" y1="${y(g)}" y2="${y(g)}" stroke="var(--border)"/><text x="${L - 8}" y="${y(g) + 4}" text-anchor="end">${g}</text>`).join('');
+  const bars = s.commits.map((n, i) => {
+    const x = L + i * step + (step - 16) / 2, top = y(n), h = y(0) - top, r = Math.min(4, h);
+    const label = `<text x="${x + 8}" y="${H - 6}" text-anchor="middle">${MONTHS[i]}</text>`;
+    if (!n) return label;
+    return `<rect class="hit" tabindex="0" role="img" aria-label="${MONTHS[i]} ${n} ครั้ง" data-tip="${s.name} · ${MONTHS[i]} ${n} ครั้ง" x="${L + i * step}" y="${T}" width="${step}" height="${H - T - B}" fill="transparent"/>
+      <path class="bar" pointer-events="none" d="M${x} ${y(0)}V${top + r}q0 ${-r} ${r} ${-r}h${16 - 2 * r}q${r} 0 ${r} ${r}V${y(0)}z"/>${n === peak ? `<text x="${x + 8}" y="${top - 6}" text-anchor="middle" style="fill:var(--foreground);font-weight:500">${n}</text>` : ''}${label}`;
+  }).join('');
+  return `<figure class="rounded-xl border border-border bg-card p-6"><figcaption class="flex justify-between gap-4"><span class="font-medium">${s.name}</span><span class="text-sm text-muted-foreground">รวม ${sum(s.commits)} ครั้ง</span></figcaption>
+    <svg viewBox="0 0 ${W} ${H}" class="mt-4 w-full" style="font-size:11px;fill:var(--muted-foreground)">${grid}${bars}</svg></figure>`;
+}).join('');
+const tip = $('#tip');
+$$('.hit').forEach(h => {
+  const show = () => { const r = h.getBoundingClientRect(); tip.textContent = h.dataset.tip; tip.classList.remove('hidden');
+    tip.style.left = Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2)) + 'px'; tip.style.top = r.top - tip.offsetHeight + 'px'; };
+  const hide = () => tip.classList.add('hidden');
+  h.onmouseenter = h.onfocus = show; h.onmouseleave = h.onblur = hide;
+});
+const th = 'px-4 py-3 text-left font-medium', td = 'px-4 py-3';
+$('#chartTable').innerHTML = `<table class="w-full min-w-[640px]"><thead><tr class="border-b border-border"><th class="${th}">ระบบ</th>${MONTHS.map(m => `<th class="${th}">${m}</th>`).join('')}<th class="${th}">รวม</th></tr></thead><tbody class="divide-y divide-border">${SYSTEMS.map(s => `<tr><td class="${td}">${s.name}</td>${s.commits.map(n => `<td class="${td}">${n || '-'}</td>`).join('')}<td class="${td} font-medium">${sum(s.commits)}</td></tr>`).join('')}</tbody></table>`;
+
+/* ---------- FEATURE MATRIX ---------- */
+const mark = x => x === 'y' ? `<span class="flex items-center gap-2"><span class="text-primary">${ic('check')}</span>มี</span>` : x === 'n' ? `<span class="flex items-center gap-2 text-muted-foreground">${ic('minus')}ไม่มี</span>` : `<span class="flex items-center gap-2">${ic('clock')}${x}</span>`;
+function drawMatrix() {
+  const rows = FEATURES.filter(f => !$('#diff').checked || !f.slice(1).every(x => x === f[1]));
+  $('#matrix').innerHTML = `<thead><tr class="h-12 border-b border-border"><th class="px-6 text-left font-medium">ความสามารถ</th>${SYSTEMS.map(s => `<th class="px-6 text-left font-medium">${s.name}</th>`).join('')}</tr></thead><tbody class="divide-y divide-border">${rows.map(f => `<tr class="h-12 hover:bg-muted"><td class="px-6">${f[0]}</td>${f.slice(1).map(x => `<td class="px-6">${mark(x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+$('#diff').onchange = drawMatrix; drawMatrix();
+
+/* ---------- PLAN ---------- */
+$('#planList').innerHTML = PLAN.map((p, i) => `<li class="grid gap-6 p-6 lg:grid-cols-3">
+  <div class="flex gap-4"><span class="text-muted-foreground">${i + 1}</span><div><h3 class="font-medium">${p.title}</h3><p class="mt-1 text-sm text-muted-foreground">${p.detail}</p></div></div>
+  <div class="text-sm"><p class="text-muted-foreground">มีอยู่แล้ว</p><p class="mt-1">${p.ready}</p><div class="mt-2 flex flex-wrap gap-x-6">${p.pages.map(([n, u]) => pageLink(`${BASE.tma}?pages=${u}`, n)).join('')}</div></div>
+  <div class="text-sm"><p class="text-muted-foreground">ต้องตกลงก่อนเริ่ม</p><p class="mt-1">${p.ask}</p></div></li>`).join('');
+
+/* ---------- TODO ---------- */
+function drawTodo(id) {
+  $('#filters').innerHTML = [['all', 'ทั้งหมด'], ...SYSTEMS.map(s => [s.id, s.name])].map(([k, n]) => `<button data-id="${k}" aria-pressed="${k === id}" class="h-10 rounded-md border px-4 ${k === id ? 'border-foreground bg-card font-medium' : 'border-border text-muted-foreground hover:bg-muted'}">${n} ${TODO.filter(t => k === 'all' || t[0] === k).length}</button>`).join('');
+  $('#todo').innerHTML = TODO.filter(t => id === 'all' || t[0] === id).map(([s, st, t, d]) => `<div class="grid gap-2 px-6 py-4 md:grid-cols-[1fr_160px_128px] md:items-center md:gap-6">
+    <div><p class="font-medium">${t}</p><p class="text-sm text-muted-foreground">${d}</p></div><p class="text-sm text-muted-foreground">${sys(s).name}</p><p><span class="inline-block whitespace-nowrap rounded-md bg-muted px-2 py-1 text-sm">${st}</span></p></div>`).join('');
+}
+$('#filters').onclick = e => { const b = e.target.closest('button'); if (b) { drawTodo(b.dataset.id); $(`#filters [data-id=${b.dataset.id}]`).focus(); } };
+drawTodo('all');
+
+/* ---------- NAV, THEME, PRESENTATION MODE ---------- */
+const secs = $$('section'), nav = $('#nav'), root = document.documentElement;
+let cur = 0;
+nav.insertAdjacentHTML('beforeend', secs.map(s => `<a href="#${s.id}" class="flex items-center gap-3 rounded-md px-3 hover:text-foreground">${ic(s.dataset.icon)}${s.dataset.title}</a>`).join(''));
+const links = $$('#nav a'), glide = i => $('#glide').style.transform = `translateY(${i * 40}px)`;
+const setCur = i => { cur = i; links.forEach((a, k) => a.setAttribute('aria-current', k === i)); glide(i); };
+links.forEach((a, i) => a.onmouseenter = () => glide(i));
+nav.onmouseleave = () => glide(cur);
+const spy = () => { if (root.classList.contains('present')) return;
+  let i = secs.findLastIndex(s => s.getBoundingClientRect().top < 160);
+  if (innerHeight + scrollY >= root.scrollHeight - 4) i = secs.length - 1;
+  setCur(Math.max(0, i)); };
+addEventListener('scroll', spy, { passive: true }); spy();
+
+const themeIcon = () => $('#theme').innerHTML = ic(root.classList.contains('dark') ? 'sun' : 'moon');
+$('#theme').onclick = () => { localStorage.setItem('tms-theme', root.classList.toggle('dark') ? 'dark' : 'light'); themeIcon(); };
+themeIcon();
+
+const go = i => { setCur(Math.max(0, Math.min(secs.length - 1, i))); secs.forEach((s, k) => s.classList.toggle('on', k === cur)); $('#pageNo').textContent = `${cur + 1} / ${secs.length}`; scrollTo({ top: 0, behavior: 'instant' }); };
+const label = () => $('#present').innerHTML = root.classList.contains('present') ? ic('x') + 'ออก' : ic('play') + 'เริ่มนำเสนอ';
+$('#present').onclick = () => {
+  const on = root.classList.toggle('present'); label();
+  if (on) { root.requestFullscreen?.().catch(() => {}); go(cur); }
+  else { if (document.fullscreenElement) document.exitFullscreen(); secs[cur].scrollIntoView({ behavior: 'instant' }); }
+};
+label();
+// Opening a system page leaves fullscreen; keep presentation mode so the slide is still there on return
+let opening = false;
+document.addEventListener('click', e => { if (e.target.closest('.open-page')) opening = true; });
+addEventListener('focus', () => opening = false);
+document.addEventListener('fullscreenchange', () => { if (!opening && !document.fullscreenElement && root.classList.contains('present')) $('#present').click(); });
+$$('[data-go]').forEach(b => { b.innerHTML = ic(b.dataset.go > 0 ? 'right' : 'left'); b.onclick = () => go(cur + +b.dataset.go); });
+addEventListener('keydown', e => {
+  if (!root.classList.contains('present')) return;
+  if (['ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  if (e.key === 'Escape') $('#present').click();
+});
+if (location.hash === '#present') { root.classList.add('present'); label(); go(0); }
+</script>
+</body>
+</html>
